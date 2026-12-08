@@ -4,36 +4,41 @@ version: "v0.4"
 project:
   name: "Universal Refutation of Average-Squared-Overlap Regularization and an L4 Separation in the Elhage-Levine One-Sparse Superposition Model (MAIS-04 First Case)"
   description: >-
-    Lean 4.35.0 + Mathlib module-system formalization settling the warm-up
-    first case of Open Problem MAIS-04 (and Math-for-AI-Safety/MAIS MAIS-O44)
-    from Lionel Levine, "Math for AI Safety: An Invitation for Mathematicians"
-    (arXiv:2609.15289, Section 4.1 Footnote 15 and Section 4.3), in the
-    one-sparse, equal-importance, zero-bias, unit-column ReLU superposition
-    model of Elhage et al. (2022). In SuperpositionCoherence/Challenge.lean,
-    the five compared declarations over Mathlib R are:
-    (1) welch_frame_potential_floor: for all n >= 1, m, and unit frames
-    W : Fin m -> Vec n, offDiagL2 W >= m^2 / n - m;
-    (2) rankin_obtuse_impossibility: for all n, no 2n + 1 nonzero vectors in
-    R^n have all pairwise inner products <= 0;
-    (3) rankin_cross_polytope_rigidity: for all n >= 1, every set of 2n unit
-    vectors in R^n with all pairwise inner products <= 0 satisfies
-    IsCrossPolytope W and HasCoherenceAtLeast W 1;
-    (4) mais04_l2_penalty_universal_refutation: for all n >= 1 (with m = 2n
-    unit-norm features) and all lam >= 0, there exists a cross-polytope unit
-    frame Wstar achieving taskLoss Wstar = 0 and regLossL2 lam Wstar =
-    lam / (2n - 1) that globally minimizes regLossL2 lam over all unit frames,
-    and every global minimizer W over unit frames satisfies IsCrossPolytope W
-    and HasCoherenceAtLeast W 1 (so penalizing the average of <W_i, W_j>^2
-    never lowers worst-case coherence below 1 at any lam >= 0); and
-    (5) mais04_l4_strict_improvement_2d: for n = 2, m = 4, and every lam > 18,
-    there exists a unit frame W satisfying HasCoherenceAtMost W (4 / 5) whose
-    l4-regularized loss regLossL4 lam W is strictly smaller than
-    regLossL4 lam Wcp for every cross-polytope Wcp.
-    All five formal conclusions apply strictly to the Footnote-15 unit-column,
-    zero-bias, equal-importance, one-sparse model and do not claim general
-    theorems for multi-layer networks or unconstrained learned-bias models.
-    Concrete witnesses (crossPolytope and pythFan4) reside strictly inside
-    SuperpositionCoherence/Solution.lean.
+    Lean 4.35.0 + Mathlib module-system formalization with two distinct
+    scopes. (A) Three general geometric declarations over Mathlib R, stated
+    for arbitrary real vectors/frames and not restricted to any superposition
+    model: (1) welch_frame_potential_floor: for all n >= 1, m, and arbitrary
+    real unit frames W : Fin m -> Vec n (in positive dimension), offDiagL2 W
+    >= m^2 / n - m; (2) rankin_obtuse_impossibility: for all n, no 2n + 1
+    nonzero real vectors in R^n have all pairwise inner products <= 0
+    (arbitrary nonzero real vectors with nonpositive pairwise inner
+    products); and (3) rankin_cross_polytope_rigidity: for all n >= 1, every
+    unit frame of 2n vectors in R^n (the equality cardinality) with all
+    pairwise inner products <= 0 satisfies IsCrossPolytope W and
+    HasCoherenceAtLeast W 1. (B) Two regularized-loss declarations resolving
+    the warm-up first case of Open Problem MAIS-04 (and Math-for-AI-Safety/
+    MAIS MAIS-O44) from Lionel Levine, "Math for AI Safety: An Invitation
+    for Mathematicians" (arXiv:2609.15289, Section 4.1 Footnote 15 and
+    Section 4.3), which alone are in the one-sparse, equal-importance,
+    zero-bias, unit-column ReLU superposition model (Footnote 15) of Elhage
+    et al. (2022): (4) mais04_l2_penalty_universal_refutation: for all
+    n >= 1 (with m = 2n unit-norm features) and all lam >= 0, there exists
+    a cross-polytope unit frame Wstar achieving taskLoss Wstar = 0 and
+    regLossL2 lam Wstar = lam / (2n - 1) that globally minimizes
+    regLossL2 lam over all unit frames, and every global minimizer W over
+    unit frames satisfies IsCrossPolytope W and HasCoherenceAtLeast W 1
+    (so penalizing the average of <W_i, W_j>^2 never lowers worst-case
+    coherence below 1 at any lam >= 0); and (5)
+    mais04_l4_strict_improvement_2d: for n = 2, m = 4, and every lam > 18,
+    there exists a unit frame W satisfying HasCoherenceAtMost W (4 / 5)
+    whose l4-regularized loss regLossL4 lam W is strictly smaller than
+    regLossL4 lam Wcp for every cross-polytope Wcp. The Footnote-15
+    restrictions (one-sparse, equal-importance, zero-bias, unit-column
+    model) apply only to declarations (4) and (5); they do not restrict
+    the general geometric declarations (1)-(3), and declarations (4)-(5)
+    do not claim general theorems for multi-layer networks or
+    unconstrained learned-bias models. Concrete witnesses (crossPolytope
+    and pythFan4) reside strictly inside SuperpositionCoherence/Solution.lean.
   authors:
     - "Yassir Essai"
   responsible_maintainers:
@@ -51,28 +56,56 @@ classification:
     - "42C15"
 
 sources:
-  - title: "Universal Refutation of Average-Squared-Overlap Regularization and an L4 Separation in the Elhage-Levine One-Sparse Superposition Model (MAIS-04 First Case)"
-    type: "original-proof"
+  - title: "Lower bounds on the maximum cross correlation of signals"
+    type: "paper"
     authors:
-      - "Yassir Essai"
-    relationship: "other"
+      - "Lloyd R. Welch"
+    id: "doi:10.1109/TIT.1974.1055219"
+    location: "IEEE Transactions on Information Theory 20(3), 397-399 (1974)"
+    relationship: "independently-proves"
     note: >-
-      Original Lean 4.35.0 formalization resolving the first case of Open
-      Problem MAIS-04 / MAIS-O44 in the Footnote-15 one-sparse unit-column
-      model via frame-potential and Rankin sphere-cap rigidity plus an
-      explicit l4 separation witness in R^2.
+      Independently proves SuperpositionCoherence.welch_frame_potential_floor:
+      the frame-potential/Welch lower bound for arbitrary real unit frames
+      in positive dimension n >= 1, namely m^2 / n - m <= offDiagL2 W for
+      every unit frame W : Fin m -> Vec n. This geometric statement is
+      general and is not restricted to the Footnote-15 superposition model.
+  - title: "The Closest Packing of Spherical Caps in n Dimensions"
+    type: "paper"
+    authors:
+      - "R. A. Rankin"
+    id: "doi:10.1017/S2040618500033219"
+    location: "Proceedings of the Glasgow Mathematical Association 2(3), 139-144 (1955)"
+    relationship: "independently-proves"
+    note: >-
+      Independently proves SuperpositionCoherence.rankin_obtuse_impossibility
+      (no 2n + 1 nonzero real vectors in R^n have all pairwise inner
+      products <= 0) and SuperpositionCoherence.rankin_cross_polytope_rigidity
+      (2n unit vectors in R^n with all pairwise inner products <= 0 form an
+      orthogonal cross-polytope with coherence >= 1). These geometric
+      statements are general and are not restricted to the Footnote-15
+      superposition model.
   - title: "Math for AI Safety: An Invitation for Mathematicians"
     type: "paper"
     authors:
       - "Lionel Levine"
     id: "arXiv:2609.15289"
     location: "https://arxiv.org/abs/2609.15289"
-    relationship: "background"
+    relationship: "other"
     note: >-
-      Poses Open Problem MAIS-04 (Section 4.3) and specifies the one-sparse,
-      equal-importance, zero-bias, unit-column superposition objective in
-      Section 4.1 Footnote 15 (corresponding to MAIS-O4 / MAIS-O44 in
-      github.com/lionellevine/MAIS).
+      Poses Open Problem MAIS-04 (Section 4.3; MAIS-O44) and specifies the
+      one-sparse, equal-importance, zero-bias, unit-column superposition
+      objective in Section 4.1 Footnote 15 (corresponding to MAIS-O4 /
+      MAIS-O44 in github.com/lionellevine/MAIS). The declarations
+      SuperpositionCoherence.mais04_l2_penalty_universal_refutation and
+      SuperpositionCoherence.mais04_l4_strict_improvement_2d are separately
+      original proofs resolving the warm-up first case of Open Problem
+      MAIS-04 / MAIS-O44 under that Footnote-15 model: the former
+      universally refutes average-squared-overlap (l2) regularization at
+      every lam >= 0 (m = 2n), and the latter gives an explicit strict
+      l4 improvement over every cross-polytope on (S^1)^4 for lam > 18.
+      This source is recorded as relationship "other" (problem statement
+      and model specification), not as independently-proves for those two
+      original regularized-loss results.
   - title: "Toy Models of Superposition"
     type: "paper"
     authors:
@@ -96,32 +129,38 @@ sources:
     location: "https://arxiv.org/abs/2209.10652"
     relationship: "background"
     note: >-
-      Introduced the tied-weight ReLU autoencoder toy model of feature
-      superposition studied in MAIS-04.
-  - title: "The closest packing of spherical caps in n dimensions"
-    type: "paper"
-    authors:
-      - "R. A. Rankin"
-    relationship: "background"
-    note: >-
-      Classical spherical-cap bound establishing that at most 2n unit vectors
-      in R^n can have all pairwise angles at least pi/2, with cross-polytope
-      equality.
+      Background: introduced the tied-weight ReLU autoencoder toy model of
+      feature superposition studied in MAIS-04. The Footnote-15
+      restrictions apply only to the two regularized-loss declarations
+      mais04_l2_penalty_universal_refutation and
+      mais04_l4_strict_improvement_2d, not to the three general geometric
+      declarations.
 
 related_formalizations: []
 
 status:
   scope: >-
-    The formal theorems hold strictly for the one-sparse, equal-importance,
-    zero-bias, unit-column ReLU superposition objective specified in Footnote
-    15 of arXiv:2609.15289 (taskLoss, regLossL2, regLossL4 over Mathlib R).
-    Theorem 4 proves that an explicit unit frame with coherence <= 4/5 beats
-    every cross-polytope under regLossL4 for all lam > 18; it does not claim
-    to determine the exact global minimizer of regLossL4. Behavior under
-    unconstrained column norms, nonzero learned biases, multi-sparse inputs,
-    or multi-layer networks lies outside the formal Lean statements (companion
-    numerical checks on unequal-importance and unconstrained-norm variants are
-    stored separately in data/empirical_superposition_sweep.json).
+    Two scopes must be distinguished. General geometric scope (no
+    Footnote-15 restriction): welch_frame_potential_floor holds for
+    arbitrary real unit frames in positive dimension (n >= 1, any m);
+    rankin_obtuse_impossibility holds for arbitrary nonzero real vectors
+    in R^n with nonpositive pairwise inner products (no 2n + 1 such
+    vectors exist); rankin_cross_polytope_rigidity holds for unit frames
+    at the equality cardinality 2n under the same nonpositive
+    pairwise inner-product condition. Footnote-15 scope (only the two
+    regularized-loss declarations): mais04_l2_penalty_universal_refutation
+    and mais04_l4_strict_improvement_2d hold strictly for the one-sparse,
+    equal-importance, zero-bias, unit-column ReLU superposition objective
+    specified in Footnote 15 of arXiv:2609.15289 (taskLoss, regLossL2,
+    regLossL4 over Mathlib R). The l4 declaration proves that an explicit
+    unit frame with coherence <= 4/5 beats every cross-polytope under
+    regLossL4 for all lam > 18; it does not claim to determine the exact
+    global minimizer of regLossL4. For declarations (4)-(5), behavior
+    under unconstrained column norms, nonzero learned biases,
+    multi-sparse inputs, or multi-layer networks lies outside the formal
+    Lean statements (companion numerical checks on unequal-importance and
+    unconstrained-norm variants are stored separately in
+    data/empirical_superposition_sweep.json).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -160,8 +199,9 @@ alignment:
       module: "SuperpositionCoherence.Challenge"
       status: "proved"
       formal_statement: >-
-        For all n > 0, m, and unit frames W : Fin m -> Vec n,
-        m^2 / n - m <= offDiagL2 W.
+        General geometric scope (not Footnote-15-restricted): for all
+        n > 0 (positive dimension), m, and arbitrary real unit frames
+        W : Fin m -> Vec n, m^2 / n - m <= offDiagL2 W.
       informal_proof_account: >-
         Eigenvalue-free proof in Solution.lean equating the Gram Frobenius
         norm squared to the frame-matrix Frobenius norm squared, dropping
@@ -172,8 +212,9 @@ alignment:
       module: "SuperpositionCoherence.Challenge"
       status: "proved"
       formal_statement: >-
-        For every n, no 2n + 1 nonzero vectors in R^n have all pairwise inner
-        products <= 0.
+        General geometric scope (not Footnote-15-restricted): for every n,
+        no 2n + 1 nonzero real vectors in R^n have all pairwise inner
+        products <= 0 (nonpositive pairwise inner products).
       informal_proof_account: >-
         Proved in Solution.lean by square-root-free induction on spanning
         dimension d (rankin_span) using orthogonal projection orthProj onto
@@ -183,8 +224,11 @@ alignment:
       module: "SuperpositionCoherence.Challenge"
       status: "proved"
       formal_statement: >-
-        For every n > 0 and every 2n unit vectors W in R^n with all pairwise
-        inner products <= 0, IsCrossPolytope W and HasCoherenceAtLeast W 1.
+        General geometric scope (not Footnote-15-restricted): for every
+        n > 0 and every unit frame of 2n vectors W in R^n (equality
+        cardinality) with all pairwise inner products <= 0 (nonpositive
+        pairwise inner products), IsCrossPolytope W and
+        HasCoherenceAtLeast W 1.
       informal_proof_account: >-
         Derived directly from rankin_span in dimension n - 1: absence of an
         antipodal partner for any W_i would project the other 2n - 1 vectors
@@ -194,8 +238,11 @@ alignment:
       module: "SuperpositionCoherence.Challenge"
       status: "proved"
       formal_statement: >-
-        For every n > 0 and lam >= 0, there exists a cross-polytope unit frame
-        Wstar with taskLoss = 0 and regLossL2 = lam / (2n - 1) that globally
+        Footnote-15 scope (one-sparse, equal-importance, zero-bias,
+        unit-column superposition model; original proof resolving the
+        warm-up first case of MAIS-04 / MAIS-O44): for every n > 0 and
+        lam >= 0, there exists a cross-polytope unit frame Wstar with
+        taskLoss = 0 and regLossL2 = lam / (2n - 1) that globally
         minimizes regLossL2 lam over all unit frames, and every global
         minimizer satisfies IsCrossPolytope and HasCoherenceAtLeast W 1.
       informal_proof_account: >-
@@ -208,7 +255,10 @@ alignment:
       module: "SuperpositionCoherence.Challenge"
       status: "proved"
       formal_statement: >-
-        For every lam > 18, there exists a unit frame W : Fin 4 -> Vec 2 with
+        Footnote-15 scope (one-sparse, equal-importance, zero-bias,
+        unit-column superposition model; original proof resolving the
+        warm-up first case of MAIS-04 / MAIS-O44): for every lam > 18,
+        there exists a unit frame W : Fin 4 -> Vec 2 with
         HasCoherenceAtMost W (4 / 5) such that regLossL4 lam W < regLossL4 lam Wcp
         for every cross-polytope Wcp.
       informal_proof_account: >-
