@@ -1,0 +1,46 @@
+{
+  "unit_n2_m4_l4_repair": {
+    "0.0": {
+      "obj": 0.0,
+      "coherence_mu": 1.0,
+      "task_loss": 0.0
+    },
+    "6.0": {
+      "obj": 1.640177,
+      "coherence_mu": 0.84715,
+      "task_loss": 0.417243
+    },
+    "12.0": {
+      "obj": 2.771333,
+      "coherence_mu": 0.784458,
+      "task_loss": 0.613652
+    },
+    "18.0": {
+      "obj": 3.828685,
+      "coherence_mu": 0.760374,
+      "task_loss": 0.702677
+    },
+    "60.0": {
+      "obj": 10.935137,
+      "coherence_mu": 0.724004,
+      "task_loss": 0.878509
+    }
+  },
+  "unit_n2_m5_unequal_I51111_l2_increase": {
+    "0.0": {
+      "obj": 1.27605,
+      "coherence_mu": 0.966731,
+      "task_loss": 1.27605
+    },
+    "1.0": {
+      "obj": 1.651228,
+      "coherence_mu": 0.966746,
+      "task_loss": 1.276057
+    },
+    "10.0": {
+      "obj": 5.027356,
+      "coherence_mu": 0.966847,
+      "task_loss": 1.27644
+    }
+  }
+}

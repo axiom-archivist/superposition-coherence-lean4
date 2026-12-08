@@ -1,0 +1,228 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Universal Refutation of Average-Squared-Overlap Regularization and an L4 Separation in the Elhage-Levine One-Sparse Superposition Model (MAIS-04 First Case)"
+  description: >-
+    Lean 4.35.0 + Mathlib module-system formalization settling the warm-up
+    first case of Open Problem MAIS-04 (and Math-for-AI-Safety/MAIS MAIS-O44)
+    from Lionel Levine, "Math for AI Safety: An Invitation for Mathematicians"
+    (arXiv:2609.15289, Section 4.1 Footnote 15 and Section 4.3), in the
+    one-sparse, equal-importance, zero-bias, unit-column ReLU superposition
+    model of Elhage et al. (2022). In SuperpositionCoherence/Challenge.lean,
+    the five compared declarations over Mathlib R are:
+    (1) welch_frame_potential_floor: for all n >= 1, m, and unit frames
+    W : Fin m -> Vec n, offDiagL2 W >= m^2 / n - m;
+    (2) rankin_obtuse_impossibility: for all n, no 2n + 1 nonzero vectors in
+    R^n have all pairwise inner products <= 0;
+    (3) rankin_cross_polytope_rigidity: for all n >= 1, every set of 2n unit
+    vectors in R^n with all pairwise inner products <= 0 satisfies
+    IsCrossPolytope W and HasCoherenceAtLeast W 1;
+    (4) mais04_l2_penalty_universal_refutation: for all n >= 1 (with m = 2n
+    unit-norm features) and all lam >= 0, there exists a cross-polytope unit
+    frame Wstar achieving taskLoss Wstar = 0 and regLossL2 lam Wstar =
+    lam / (2n - 1) that globally minimizes regLossL2 lam over all unit frames,
+    and every global minimizer W over unit frames satisfies IsCrossPolytope W
+    and HasCoherenceAtLeast W 1 (so penalizing the average of <W_i, W_j>^2
+    never lowers worst-case coherence below 1 at any lam >= 0); and
+    (5) mais04_l4_strict_improvement_2d: for n = 2, m = 4, and every lam > 18,
+    there exists a unit frame W satisfying HasCoherenceAtMost W (4 / 5) whose
+    l4-regularized loss regLossL4 lam W is strictly smaller than
+    regLossL4 lam Wcp for every cross-polytope Wcp.
+    All five formal conclusions apply strictly to the Footnote-15 unit-column,
+    zero-bias, equal-importance, one-sparse model and do not claim general
+    theorems for multi-layer networks or unconstrained learned-bias models.
+    Concrete witnesses (crossPolytope and pythFan4) reside strictly inside
+    SuperpositionCoherence/Solution.lean.
+  authors:
+    - "Yassir Essai"
+  responsible_maintainers:
+    - "Yassir Essai"
+  license: "MIT"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.MG"
+    - "math.OC"
+  msc2020:
+    - "68T07"
+    - "52C17"
+    - "42C15"
+
+sources:
+  - title: "Universal Refutation of Average-Squared-Overlap Regularization and an L4 Separation in the Elhage-Levine One-Sparse Superposition Model (MAIS-04 First Case)"
+    type: "original-proof"
+    authors:
+      - "Yassir Essai"
+    relationship: "other"
+    note: >-
+      Original Lean 4.35.0 formalization resolving the first case of Open
+      Problem MAIS-04 / MAIS-O44 in the Footnote-15 one-sparse unit-column
+      model via frame-potential and Rankin sphere-cap rigidity plus an
+      explicit l4 separation witness in R^2.
+  - title: "Math for AI Safety: An Invitation for Mathematicians"
+    type: "paper"
+    authors:
+      - "Lionel Levine"
+    id: "arXiv:2609.15289"
+    location: "https://arxiv.org/abs/2609.15289"
+    relationship: "background"
+    note: >-
+      Poses Open Problem MAIS-04 (Section 4.3) and specifies the one-sparse,
+      equal-importance, zero-bias, unit-column superposition objective in
+      Section 4.1 Footnote 15 (corresponding to MAIS-O4 / MAIS-O44 in
+      github.com/lionellevine/MAIS).
+  - title: "Toy Models of Superposition"
+    type: "paper"
+    authors:
+      - "Nelson Elhage"
+      - "Tristan Hume"
+      - "Catherine Olsson"
+      - "Nicholas Schiefer"
+      - "Tom Henighan"
+      - "Shauna Kravec"
+      - "Zac Hatfield-Dodds"
+      - "Robert Lasenby"
+      - "Dawn Drain"
+      - "Carol Chen"
+      - "Roger Grosse"
+      - "Sam McCandlish"
+      - "Jared Kaplan"
+      - "Dario Amodei"
+      - "Martin Wattenberg"
+      - "Christopher Olah"
+    id: "arXiv:2209.10652"
+    location: "https://arxiv.org/abs/2209.10652"
+    relationship: "background"
+    note: >-
+      Introduced the tied-weight ReLU autoencoder toy model of feature
+      superposition studied in MAIS-04.
+  - title: "The closest packing of spherical caps in n dimensions"
+    type: "paper"
+    authors:
+      - "R. A. Rankin"
+    relationship: "background"
+    note: >-
+      Classical spherical-cap bound establishing that at most 2n unit vectors
+      in R^n can have all pairwise angles at least pi/2, with cross-polytope
+      equality.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The formal theorems hold strictly for the one-sparse, equal-importance,
+    zero-bias, unit-column ReLU superposition objective specified in Footnote
+    15 of arXiv:2609.15289 (taskLoss, regLossL2, regLossL4 over Mathlib R).
+    Theorem 4 proves that an explicit unit frame with coherence <= 4/5 beats
+    every cross-polytope under regLossL4 for all lam > 18; it does not claim
+    to determine the exact global minimizer of regLossL4. Behavior under
+    unconstrained column norms, nonzero learned biases, multi-sparse inputs,
+    or multi-layer networks lies outside the formal Lean statements (companion
+    numerical checks on unequal-importance and unconstrained-norm variants are
+    stored separately in data/empirical_superposition_sweep.json).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon"
+      hardware: "Google Colab Pro High-RAM 8-core CPU (51 GB RAM) driven from a 4 GB RAM Chromebook"
+      spend_usd: "subscription-based"
+      notes: >-
+        Human author directed target selection from arXiv:2609.15289 (MAIS-04
+        first case), exact scope calibration, dual C++17/Python verification,
+        and real leanprover/comparator auditing; Gemini assisted with the
+        square-root-free Rankin span induction, Lean 4.35.0 proof drafting,
+        and Colab packaging.
+
+fidelity:
+  divergences: >-
+    Challenge.lean states the existential cross-polytope and l4-repair
+    witnesses without naming internal constructions (crossPolytope and
+    pythFan4). To keep Challenge.lean pure-data with minimal imports,
+    coherence bounds are expressed directly via HasCoherenceAtLeast and
+    HasCoherenceAtMost over |dot (W i) (W j)| rather than defining a
+    Finset.sup' maximum operator.
+
+alignment:
+  namespace: "SuperpositionCoherence"
+  statements:
+    - source: "Welch / Frame-Potential Lower Bound"
+      lean: "SuperpositionCoherence.welch_frame_potential_floor"
+      module: "SuperpositionCoherence.Challenge"
+      status: "proved"
+      formal_statement: >-
+        For all n > 0, m, and unit frames W : Fin m -> Vec n,
+        m^2 / n - m <= offDiagL2 W.
+      informal_proof_account: >-
+        Eigenvalue-free proof in Solution.lean equating the Gram Frobenius
+        norm squared to the frame-matrix Frobenius norm squared, dropping
+        off-diagonal frame entries, and applying elementary Cauchy-Schwarz to
+        the diagonal trace sum = m.
+    - source: "Rankin Non-Acute Sphere-Cap Impossibility"
+      lean: "SuperpositionCoherence.rankin_obtuse_impossibility"
+      module: "SuperpositionCoherence.Challenge"
+      status: "proved"
+      formal_statement: >-
+        For every n, no 2n + 1 nonzero vectors in R^n have all pairwise inner
+        products <= 0.
+      informal_proof_account: >-
+        Proved in Solution.lean by square-root-free induction on spanning
+        dimension d (rankin_span) using orthogonal projection orthProj onto
+        vLast^perp and Fin.sum_univ_succAbove basis replacement.
+    - source: "Rankin Cross-Polytope Rigidity"
+      lean: "SuperpositionCoherence.rankin_cross_polytope_rigidity"
+      module: "SuperpositionCoherence.Challenge"
+      status: "proved"
+      formal_statement: >-
+        For every n > 0 and every 2n unit vectors W in R^n with all pairwise
+        inner products <= 0, IsCrossPolytope W and HasCoherenceAtLeast W 1.
+      informal_proof_account: >-
+        Derived directly from rankin_span in dimension n - 1: absence of an
+        antipodal partner for any W_i would project the other 2n - 1 vectors
+        to 2(n - 1) + 1 nonzero non-acute vectors in W_i^perp.
+    - source: "Universal Refutation of MAIS-04 First Case (m = 2n)"
+      lean: "SuperpositionCoherence.mais04_l2_penalty_universal_refutation"
+      module: "SuperpositionCoherence.Challenge"
+      status: "proved"
+      formal_statement: >-
+        For every n > 0 and lam >= 0, there exists a cross-polytope unit frame
+        Wstar with taskLoss = 0 and regLossL2 = lam / (2n - 1) that globally
+        minimizes regLossL2 lam over all unit frames, and every global
+        minimizer satisfies IsCrossPolytope and HasCoherenceAtLeast W 1.
+      informal_proof_account: >-
+        Combines welch_frame_potential_floor (showing every unit frame has
+        offDiagL2 >= 2n, matching the cross-polytope) with taskLoss >= 0 to
+        force taskLoss = 0 on every minimizer, then applies
+        rankin_cross_polytope_rigidity.
+    - source: "Explicit L4 Separation on (S^1)^4"
+      lean: "SuperpositionCoherence.mais04_l4_strict_improvement_2d"
+      module: "SuperpositionCoherence.Challenge"
+      status: "proved"
+      formal_statement: >-
+        For every lam > 18, there exists a unit frame W : Fin 4 -> Vec 2 with
+        HasCoherenceAtMost W (4 / 5) such that regLossL4 lam W < regLossL4 lam Wcp
+        for every cross-polytope Wcp.
+      informal_proof_account: >-
+        Witnessed by the Pythagorean unit frame pythFan4 = {(1,0), (3/5,4/5),
+        (0,1), (-4/5,3/5)}, which has taskLoss = 68/25, offDiagL4 = 1348/625,
+        and coherence 4/5, strictly beating every cross-polytope (regLossL4 =
+        lam / 3) for all lam > 425/24 (in particular all lam > 18).
+
+review:
+  status: "self-assessed"
+  notes: >-
+    Verified on leanprover/lean4:v4.35.0 + Mathlib v4.35.0 (module system)
+    with a pure-data Challenge.lean (0 helper theorems, 0 private), zero
+    sorry/native_decide in Solution.lean, real leanprover/comparator check,
+    #print axioms within {propext, Quot.sound, Classical.choice},
+    lean --trust=0, leanchecker --paranoid, and dual C++17 (-Werror) + Python
+    Fraction exact verification (drift == 0).

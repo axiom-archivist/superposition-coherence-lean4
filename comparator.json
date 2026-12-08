@@ -1,0 +1,16 @@
+{
+  "challenge_module": "SuperpositionCoherence.Challenge",
+  "solution_module": "SuperpositionCoherence.Solution",
+  "theorem_names": [
+    "SuperpositionCoherence.welch_frame_potential_floor",
+    "SuperpositionCoherence.rankin_obtuse_impossibility",
+    "SuperpositionCoherence.rankin_cross_polytope_rigidity",
+    "SuperpositionCoherence.mais04_l2_penalty_universal_refutation",
+    "SuperpositionCoherence.mais04_l4_strict_improvement_2d"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
