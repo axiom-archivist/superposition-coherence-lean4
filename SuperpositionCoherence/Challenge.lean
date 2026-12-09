@@ -1,10 +1,16 @@
 /-
   SuperpositionCoherence/Challenge.lean
-  Formal specification for the first case of Open Problem MAIS-04 / MAIS-O44
-  (Lionel Levine, "Math for AI Safety", arXiv:2609.15289, Section 4.1 Footnote 15
-  and Section 4.3): universal refutation of average-⟨W_i, W_j⟩² coherence
-  regularization on unit-column one-sparse Elhage superposition models across all
-  dimensions n ≥ 1 (m = 2n) and all λ ≥ 0, plus an explicit ℓ₄ separation in ℝ².
+  Cross-Polytope Minimizer Classification for a Restricted
+  Squared-Overlap Objective at m = 2n and Planar Quartic Separation
+  (Motivated by MAIS-04): formal specification motivated by Open Problem
+  MAIS-04 / MAIS-O44 (Lionel Levine, "Math for AI Safety",
+  arXiv:2609.15289, Section 4.1 Footnote 15 and Section 4.3).
+  MAIS-04 is motivation only: the quoted source problem involves
+  expected loss, unconstrained columns and biases, and a strict
+  comparison between the coherence of regularized and unregularized
+  minimizers, whereas the Lean statements classify minimizers for the
+  restricted one-sparse, zero-bias, unit-column squared-overlap
+  objective at m = 2n (and give the planar quartic separation in R^2).
 -/
 
 module
@@ -51,7 +57,7 @@ noncomputable def offDiagL2 {n m : Nat} (W : Fin m → Vec n) : ℝ :=
 noncomputable def offDiagL4 {n m : Nat} (W : Fin m → Vec n) : ℝ :=
   ∑ i : Fin m, ∑ j : Fin m, if i = j then 0 else (dot (W i) (W j)) ^ 4
 
-/-- `ℓ₂`-coherence-regularized training objective (MAIS-04 first case):
+/-- `ℓ₂`-coherence-regularized training objective (motivated by MAIS-04):
     `J_λ(W) = L_task(W) + λ · avg_{i ≠ j} ⟨W_i, W_j⟩²`. -/
 noncomputable def regLossL2 {n m : Nat} (lam : ℝ) (W : Fin m → Vec n) : ℝ :=
   taskLoss W + lam * (offDiagL2 W / ((m * (m - 1) : Nat) : ℝ))
@@ -102,7 +108,15 @@ theorem rankin_cross_polytope_rigidity {n : Nat} (hn : 0 < n) (W : Fin (2 * n) �
     IsCrossPolytope W ∧ HasCoherenceAtLeast W 1 := by
   sorry
 
-/-- Theorem 3 (Universal Refutation of MAIS-04 First Case for `m = 2n`):
+/-- Theorem 3 (Cross-Polytope Minimizer Classification for the Restricted
+    One-Sparse Zero-Bias Unit-Column Squared-Overlap Objective at `m = 2n`
+    (Motivated by MAIS-04)):
+    MAIS-04 (Lionel Levine, arXiv:2609.15289) is motivation only: the quoted
+    source problem involves expected loss, unconstrained columns and biases,
+    and a strict comparison between the coherence of regularized and
+    unregularized minimizers, whereas this Lean statement classifies
+    minimizers for the restricted one-sparse, zero-bias, unit-column
+    squared-overlap objective at `m = 2n`.
     For every dimension `n ≥ 1` (with `m = 2n` unit-norm features) and every `ℓ₂`
     penalty weight `λ ≥ 0`:
     (1) there exists a cross-polytope unit frame `W*` with `taskLoss W* = 0` and

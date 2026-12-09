@@ -52,7 +52,7 @@ noncomputable def offDiagL2 {n m : Nat} (W : Fin m → Vec n) : ℝ :=
 noncomputable def offDiagL4 {n m : Nat} (W : Fin m → Vec n) : ℝ :=
   ∑ i : Fin m, ∑ j : Fin m, if i = j then 0 else (dot (W i) (W j)) ^ 4
 
-/-- `ℓ₂`-coherence-regularized training objective (MAIS-04 first case):
+/-- `ℓ₂`-coherence-regularized training objective (motivated by MAIS-04):
     `J_λ(W) = L_task(W) + λ · avg_{i ≠ j} ⟨W_i, W_j⟩²`. -/
 noncomputable def regLossL2 {n m : Nat} (lam : ℝ) (W : Fin m → Vec n) : ℝ :=
   taskLoss W + lam * (offDiagL2 W / ((m * (m - 1) : Nat) : ℝ))
@@ -633,7 +633,8 @@ theorem rankin_cross_polytope_rigidity {n : Nat} (hn : 0 < n) (W : Fin (2 * n) �
   rw [hdot]; norm_num
 
 -- ============================================================================
--- Theorem 3 Proof: Universal Refutation of MAIS-04 First Case (m = 2n)
+-- Theorem 3 Proof: Cross-Polytope Minimizer Classification for the Restricted
+-- One-Sparse Zero-Bias Unit-Column Squared-Overlap Objective at m = 2n (Motivated by MAIS-04)
 -- ============================================================================
 
 private noncomputable def crossPolytope (n : Nat) : Fin (2 * n) → Vec n :=
