@@ -15,24 +15,67 @@ project:
     products); and (3) rankin_cross_polytope_rigidity: for all n >= 1, every
     unit frame of 2n vectors in R^n (the equality cardinality) with all
     pairwise inner products <= 0 satisfies IsCrossPolytope W and
-    HasCoherenceAtLeast W 1. (B) Two regularized-loss declarations resolving
-    the warm-up first case of Open Problem MAIS-04 (and Math-for-AI-Safety/
-    MAIS MAIS-O44) from Lionel Levine, "Math for AI Safety: An Invitation
-    for Mathematicians" (arXiv:2609.15289, Section 4.1 Footnote 15 and
-    Section 4.3), which alone are in the one-sparse, equal-importance,
-    zero-bias, unit-column ReLU superposition model (Footnote 15) of Elhage
-    et al. (2022): (4) mais04_l2_penalty_universal_refutation: for all
-    n >= 1 (with m = 2n unit-norm features) and all lam >= 0, there exists
-    a cross-polytope unit frame Wstar achieving taskLoss Wstar = 0 and
-    regLossL2 lam Wstar = lam / (2n - 1) that globally minimizes
+    HasCoherenceAtLeast W 1. (B) Two regularized-loss declarations in the
+    Footnote-15 restricted Lean model only (one-sparse, equal-importance,
+    zero-bias, unit-column model, arXiv:2609.15289 Section 4.1 Footnote 15,
+    as defined by taskLoss/regLossL2/regLossL4 in Challenge.lean), described
+    separately in (4)-(5) and not jointly resolving MAIS-04 / MAIS-O44.
+    Exact source (MAIS-O44 Problem 1 = MAIS-A4 Problem 5.4, warm-up first
+    case, arXiv:2609.15289 Section 4.3): arena x in R^m with independent
+    coordinates each zero with probability S and otherwise uniform on [0,1];
+    f_{W,b}(x) = ReLU(W^T W x + b), W in R^{n x m}, b in R^m;
+    L = L_{m,n,S}(W,b) = E ||x - f_{W,b}(x)||_2^2;
+    mu(W) = max_{i != j} |<hat W_i, hat W_j>| over distinct nonzero columns
+    (normalized); R(W) = sum_{i != j} <W_i, W_j>^2;
+    v(S) = (1-S)(1+3S)/12. It asks verbatim: "Exhibit a quadruple
+    (m,n,S,lambda), where m > n >= 2, S in (0,1), and lambda > 0, for which
+    the two sets of minimizers below are nonempty, every
+    (W,b) in argmin(L + lambda R) has task loss below the orthogonality
+    price, i.e. L(W,b) < (m-n) v(S), and sup{mu(W) : (W,b) in
+    argmin(L + lambda R)} < inf{mu(W) : (W,b) in argmin L}, or prove that
+    no such quadruple exists." Source Part 2 separately asks, for
+    (m,n) = (5,2) and one explicit S (say S = 0.999), to determine the map
+    lambda -> {mu(W) : (W,b) in argmin(L + lambda R)} on lambda in
+    (0,infinity); neither declaration below states that map. Source n is
+    the dimension (denoted d in some summaries; Lean also uses n), and m
+    is the feature/column count, so the source quantifiers over dimension
+    d and feature count m are exactly: exhibit (m,d,S,lambda) with
+    m > d >= 2, S in (0,1), lambda > 0 satisfying the nonempty-argmin,
+    task-loss, and sup/inf clauses above, or prove no such quadruple
+    exists. (4) mais04_l2_penalty_universal_refutation, exact Lean type:
+    for all n >= 1 and all lam >= 0, with feature count fixed at m = 2n
+    (i.e. m = 2d), there exists a cross-polytope unit frame
+    Wstar : Fin (2*n) -> Vec n with taskLoss Wstar = 0 and
+    regLossL2 lam Wstar = lam / (2*(n:R) - 1) that globally minimizes
     regLossL2 lam over all unit frames, and every global minimizer W over
-    unit frames satisfies IsCrossPolytope W and HasCoherenceAtLeast W 1
-    (so penalizing the average of <W_i, W_j>^2 never lowers worst-case
-    coherence below 1 at any lam >= 0); and (5)
-    mais04_l4_strict_improvement_2d: for n = 2, m = 4, and every lam > 18,
-    there exists a unit frame W satisfying HasCoherenceAtMost W (4 / 5)
-    whose l4-regularized loss regLossL4 lam W is strictly smaller than
-    regLossL4 lam Wcp for every cross-polytope Wcp. The Footnote-15
+    unit frames satisfies IsCrossPolytope W and HasCoherenceAtLeast W 1,
+    where regLossL2 lam W = taskLoss W + lam * (offDiagL2 W /
+    ((m*(m-1):Nat):R)), taskLoss W = sum_{i != j} ReLU(<W_i,W_j>)^2 as
+    coded in Challenge.lean, and offDiagL2 W = sum_{i != j} <W_i,W_j>^2.
+    It therefore characterizes all minimizers of the L2 squared-overlap
+    Footnote-15 objective specifically when m = 2d, exhibits no
+    non-cross-polytope minimizers, and classifies every minimizer as a
+    cross-polytope with coherence at least 1. Precisely: in the restricted
+    Lean model on the m = 2d family it refutes a universal claim of the
+    form "for every (m,d) (respectively, for every m = 2d) and every
+    lam >= 0, every minimizer has coherence < 1", because such a claim
+    would already fail at m = 2d; it does not by itself prove the source
+    alternative "no such quadruple exists" in full source generality, and
+    it gives no classification for m != 2d. It does not formalize source
+    S, biases b, unconstrained columns, E-loss L_{m,n,S}, the clause
+    L < (m-n) v(S), or the source sup/inf comparison. (5) Separately,
+    mais04_l4_strict_improvement_2d, exact Lean type: for n = 2, m = 4
+    (planar dimension d = 2) and every lam > 18, there exists a unit frame
+    W : Fin 4 -> Vec 2 satisfying HasCoherenceAtMost W (4/5) such that
+    regLossL4 lam W < regLossL4 lam Wcp for every cross-polytope
+    Wcp : Fin 4 -> Vec 2, where regLossL4 uses fourth powers
+    <W_i,W_j>^4 (not source squared R). This is a separate planar
+    comparison of one explicit configuration against all planar
+    cross-polytopes under the L4 objective only, under exactly the
+    hypotheses n = 2, m = 4, lam > 18; it does not classify all global
+    minimizers over arbitrary frames or dimensions, does not state that
+    its witness globally minimizes regLossL4, and does not jointly resolve
+    MAIS-04 / MAIS-O44 with (4). The Footnote-15
     restrictions (one-sparse, equal-importance, zero-bias, unit-column
     model) apply only to declarations (4) and (5); they do not restrict
     the general geometric declarations (1)-(3), and declarations (4)-(5)
@@ -92,20 +135,49 @@ sources:
     location: "https://arxiv.org/abs/2609.15289"
     relationship: "other"
     note: >-
-      Poses Open Problem MAIS-04 (Section 4.3; MAIS-O44) and specifies the
-      one-sparse, equal-importance, zero-bias, unit-column superposition
-      objective in Section 4.1 Footnote 15 (corresponding to MAIS-O4 /
-      MAIS-O44 in github.com/lionellevine/MAIS). The declarations
-      SuperpositionCoherence.mais04_l2_penalty_universal_refutation and
-      SuperpositionCoherence.mais04_l4_strict_improvement_2d are separately
-      original proofs resolving the warm-up first case of Open Problem
-      MAIS-04 / MAIS-O44 under that Footnote-15 model: the former
-      universally refutes average-squared-overlap (l2) regularization at
-      every lam >= 0 (m = 2n), and the latter gives an explicit strict
-      l4 improvement over every cross-polytope on (S^1)^4 for lam > 18.
-      This source is recorded as relationship "other" (problem statement
-      and model specification), not as independently-proves for those two
-      original regularized-loss results.
+      Poses Open Problem MAIS-04 (Section 4.3; MAIS-O44, Problem 1 =
+      MAIS-A4 Problem 5.4) and specifies the one-sparse, equal-importance,
+      zero-bias, unit-column superposition objective in Section 4.1
+      Footnote 15. Exact source quantifiers, self-contained (source n is
+      dimension, denoted d in some summaries; Lean also uses n; m is
+      feature/column count): arena x in R^m independent coordinates each
+      zero with probability S and otherwise uniform on [0,1];
+      f_{W,b}(x) = ReLU(W^T W x + b), W in R^{n x m}, b in R^m;
+      L = L_{m,n,S}(W,b) = E ||x - f_{W,b}(x)||_2^2;
+      mu(W) = max_{i != j} |<hat W_i, hat W_j>| over distinct nonzero
+      normalized columns; R(W) = sum_{i != j} <W_i, W_j>^2;
+      v(S) = (1-S)(1+3S)/12. Verbatim: "Exhibit a quadruple
+      (m,n,S,lambda), where m > n >= 2, S in (0,1), and lambda > 0, for
+      which the two sets of minimizers below are nonempty, every
+      (W,b) in argmin(L + lambda R) has task loss below the orthogonality
+      price, i.e. L(W,b) < (m-n) v(S), and sup{mu(W) : (W,b) in
+      argmin(L + lambda R)} < inf{mu(W) : (W,b) in argmin L}, or prove
+      that no such quadruple exists." In (m,d) notation: m > d >= 2,
+      S in (0,1), lambda > 0 with those clauses. The two Lean regularized
+      declarations are separate, in the Footnote-15 restricted Lean model
+      only, and do not jointly resolve that source problem.
+      SuperpositionCoherence.mais04_l2_penalty_universal_refutation
+      characterizes all minimizers of the L2 squared-overlap objective
+      (regLossL2 = taskLoss + lam * average squared overlap, taskLoss as
+      coded) specifically when m = 2d (Lean m = 2n, for all n >= 1 and
+      all lam >= 0): a cross-polytope globally minimizes, and every
+      global minimizer is a cross-polytope with coherence at least 1; it
+      exhibits no non-cross-polytope minimizers. It refutes, in that
+      restricted m = 2d family, a universal every-(m,d)/every-lam claim
+      that every minimizer has coherence < 1, and gives no classification
+      for m != 2d and no proof in full source generality of "no such
+      quadruple exists" (no source S, b, unconstrained columns, E-loss,
+      L < (m-n) v(S) clause, or sup/inf argmin comparison is formalized).
+      Separately, SuperpositionCoherence.mais04_l4_strict_improvement_2d
+      is a planar (n = d = 2, m = 4) comparison, for every lam > 18, of
+      one explicit unit frame with coherence at most 4/5 against every
+      planar cross-polytope under the fourth-power regLossL4 objective;
+      it does not classify all global minimizers over arbitrary frames
+      or dimensions and does not address the source squared-R sup/inf
+      comparison. This source is recorded as relationship "other"
+      (problem statement and model specification), not as
+      independently-proves for those two original regularized-loss
+      results.
   - title: "Toy Models of Superposition"
     type: "paper"
     authors:
@@ -152,10 +224,34 @@ status:
     and mais04_l4_strict_improvement_2d hold strictly for the one-sparse,
     equal-importance, zero-bias, unit-column ReLU superposition objective
     specified in Footnote 15 of arXiv:2609.15289 (taskLoss, regLossL2,
-    regLossL4 over Mathlib R). The l4 declaration proves that an explicit
-    unit frame with coherence <= 4/5 beats every cross-polytope under
-    regLossL4 for all lam > 18; it does not claim to determine the exact
-    global minimizer of regLossL4. For declarations (4)-(5), behavior
+    regLossL4 over Mathlib R), and are described separately, not as a
+    joint resolution of MAIS-04 / MAIS-O44. Self-contained source
+    quantifiers (MAIS-O44 Problem 1 = MAIS-A4 Problem 5.4; source n =
+    dimension d, Lean n = d; m = feature/column count): exhibit a
+    quadruple (m,n,S,lambda), where m > n >= 2 (i.e. m > d >= 2),
+    S in (0,1), and lambda > 0, with nonempty argmin(L + lambda R) and
+    argmin L, every (W,b) in argmin(L + lambda R) satisfying
+    L(W,b) < (m-n) v(S) with v(S) = (1-S)(1+3S)/12, and
+    sup{mu(W) : (W,b) in argmin(L + lambda R)} <
+    inf{mu(W) : (W,b) in argmin L} (L = E-loss of f_{W,b} =
+    ReLU(W^T W x + b), mu normalized-column coherence, R =
+    sum_{i != j} <W_i,W_j>^2), or prove no such quadruple exists.
+    (4) L2 scope is exactly m = 2d (Lean Fin (2*n), all n >= 1, all
+    lam >= 0): it characterizes all minimizers of regLossL2 over unit
+    frames on that family, exhibits no non-cross-polytope minimizers,
+    and classifies every minimizer as a cross-polytope with coherence
+    at least 1. It refutes only a universal every-(m,d)/every-lam (or
+    every-m=2d) claim that every minimizer has coherence < 1 in the
+    restricted Lean model, gives no classification for m != 2d, and does
+    not prove the source "no such quadruple exists" alternative in full
+    source generality (no source S, b, unconstrained columns, E-loss,
+    task-loss clause, or sup/inf comparison is formalized). (5) L4 scope
+    is separate and exactly planar: n = d = 2, m = 4, every lam > 18,
+    one explicit unit frame with coherence at most 4/5 has strictly
+    smaller regLossL4 (fourth-power objective, not source squared R)
+    than every planar cross-polytope; it does not classify all global
+    minimizers over arbitrary frames or dimensions and does not claim
+    to determine the exact global minimizer of regLossL4. For declarations (4)-(5), behavior
     under unconstrained column norms, nonzero learned biases,
     multi-sparse inputs, or multi-layer networks lies outside the formal
     Lean statements (companion numerical checks on unequal-importance and
@@ -233,18 +329,51 @@ alignment:
         Derived directly from rankin_span in dimension n - 1: absence of an
         antipodal partner for any W_i would project the other 2n - 1 vectors
         to 2(n - 1) + 1 nonzero non-acute vectors in W_i^perp.
-    - source: "Universal Refutation of MAIS-04 First Case (m = 2n)"
+    - source: "MAIS-04 / MAIS-O44 L2 statement at m = 2n (Footnote-15 restricted Lean scope only)"
       lean: "SuperpositionCoherence.mais04_l2_penalty_universal_refutation"
       module: "SuperpositionCoherence.Challenge"
       status: "proved"
       formal_statement: >-
-        Footnote-15 scope (one-sparse, equal-importance, zero-bias,
-        unit-column superposition model; original proof resolving the
-        warm-up first case of MAIS-04 / MAIS-O44): for every n > 0 and
-        lam >= 0, there exists a cross-polytope unit frame Wstar with
-        taskLoss = 0 and regLossL2 = lam / (2n - 1) that globally
+        Exact source quantifiers, self-contained (MAIS-O44 Problem 1 =
+        MAIS-A4 Problem 5.4; source n = dimension d, Lean n = d; m =
+        feature/column count): arena x in R^m independent coordinates
+        each zero with probability S and otherwise uniform on [0,1];
+        f_{W,b}(x) = ReLU(W^T W x + b), W in R^{n x m}, b in R^m;
+        L = L_{m,n,S}(W,b) = E ||x - f_{W,b}(x)||_2^2; mu(W) =
+        max_{i != j} |<hat W_i, hat W_j>| over distinct nonzero
+        normalized columns; R(W) = sum_{i != j} <W_i, W_j>^2;
+        v(S) = (1-S)(1+3S)/12. Verbatim: "Exhibit a quadruple
+        (m,n,S,lambda), where m > n >= 2, S in (0,1), and lambda > 0,
+        for which the two sets of minimizers below are nonempty, every
+        (W,b) in argmin(L + lambda R) has task loss below the
+        orthogonality price, i.e. L(W,b) < (m-n) v(S), and
+        sup{mu(W) : (W,b) in argmin(L + lambda R)} <
+        inf{mu(W) : (W,b) in argmin L}, or prove that no such quadruple
+        exists." I.e. m > d >= 2, S in (0,1), lambda > 0 with those
+        clauses. Lean statement (Footnote-15 restricted scope only:
+        one-sparse, equal-importance, zero-bias, unit-column model as
+        coded by taskLoss/regLossL2 over Mathlib R): for every n > 0
+        (n = d) and lam >= 0, with feature count fixed at m = 2n
+        (m = 2d, W : Fin (2*n) -> Vec n), there exists a cross-polytope
+        unit frame Wstar with taskLoss Wstar = 0 and
+        regLossL2 lam Wstar = lam / (2*(n:R) - 1) that globally
         minimizes regLossL2 lam over all unit frames, and every global
-        minimizer satisfies IsCrossPolytope and HasCoherenceAtLeast W 1.
+        minimizer over unit frames satisfies IsCrossPolytope W and
+        HasCoherenceAtLeast W 1, where regLossL2 lam W = taskLoss W +
+        lam * (offDiagL2 W / ((m*(m-1):Nat):R)). It characterizes all
+        minimizers of the L2 squared-overlap Footnote-15 objective
+        specifically when m = 2d, exhibits no non-cross-polytope
+        minimizers, and classifies every minimizer as a cross-polytope
+        with coherence at least 1. In the restricted Lean model on
+        m = 2d it refutes a universal claim of the form "for every
+        (m,d) (respectively, for every m = 2d) and every lam >= 0,
+        every minimizer has coherence < 1", because such a claim would
+        already fail at m = 2d; it does not by itself prove the source
+        alternative "no such quadruple exists" in full source
+        generality, gives no classification for m != 2d, and does not
+        formalize source S, b, unconstrained columns, E-loss
+        L_{m,n,S}, the clause L < (m-n) v(S), or the source sup/inf
+        argmin comparison.
       informal_proof_account: >-
         Combines welch_frame_potential_floor (showing every unit frame has
         offDiagL2 >= 2n, matching the cross-polytope) with taskLoss >= 0 to
@@ -255,12 +384,37 @@ alignment:
       module: "SuperpositionCoherence.Challenge"
       status: "proved"
       formal_statement: >-
-        Footnote-15 scope (one-sparse, equal-importance, zero-bias,
-        unit-column superposition model; original proof resolving the
-        warm-up first case of MAIS-04 / MAIS-O44): for every lam > 18,
+        Separate planar L4 statement; it does not jointly resolve
+        MAIS-04 / MAIS-O44 with the L2 statement. Exact source
+        quantifiers for contrast, self-contained (MAIS-O44 Problem 1 =
+        MAIS-A4 Problem 5.4; source n = dimension d, Lean n = d;
+        m = feature/column count): "Exhibit a quadruple (m,n,S,lambda),
+        where m > n >= 2 (i.e. m > d >= 2), S in (0,1), and lambda > 0,
+        for which the two sets of minimizers below are nonempty, every
+        (W,b) in argmin(L + lambda R) has task loss below the
+        orthogonality price, i.e. L(W,b) < (m-n) v(S), and
+        sup{mu(W) : (W,b) in argmin(L + lambda R)} <
+        inf{mu(W) : (W,b) in argmin L}, or prove that no such quadruple
+        exists", with L = L_{m,n,S} E-loss of ReLU(W^T W x + b),
+        R = sum_{i != j} <W_i,W_j>^2, mu normalized-column coherence,
+        v(S) = (1-S)(1+3S)/12. Lean statement (Footnote-15 restricted
+        scope only: one-sparse, equal-importance, zero-bias,
+        unit-column model as coded by taskLoss/regLossL4): exactly for
+        n = 2, m = 4 (planar dimension d = 2) and every lam > 18,
         there exists a unit frame W : Fin 4 -> Vec 2 with
-        HasCoherenceAtMost W (4 / 5) such that regLossL4 lam W < regLossL4 lam Wcp
-        for every cross-polytope Wcp.
+        HasCoherenceAtMost W (4 / 5) such that
+        regLossL4 lam W < regLossL4 lam Wcp for every cross-polytope
+        Wcp : Fin 4 -> Vec 2, where regLossL4 lam W = taskLoss W +
+        lam * (offDiagL4 W / ((m*(m-1):Nat):R)) with fourth powers
+        <W_i,W_j>^4, not source squared R. It is a separate planar
+        (d = 2) comparison of one explicit planar configuration
+        against all planar cross-polytopes under the fourth-power (L4)
+        regularized objective, under exactly the hypotheses
+        n = 2, m = 4, lam > 18; it does not classify all global
+        minimizers over arbitrary frames or dimensions, does not state
+        that its witness globally minimizes regLossL4, and does not
+        address the source sup/inf argmin comparison or task-loss
+        clause.
       informal_proof_account: >-
         Witnessed by the Pythagorean unit frame pythFan4 = {(1,0), (3/5,4/5),
         (0,1), (-4/5,3/5)}, which has taskLoss = 68/25, offDiagL4 = 1348/625,
